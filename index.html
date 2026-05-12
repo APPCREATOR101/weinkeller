@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Weinkeller">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%230a0a0b' rx='40'/%3E%3Ctext x='90' y='115' font-size='80' text-anchor='middle' fill='%23c9a961'%3E🍷%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap">
+<title>Weinkeller</title>
+<style>
+:root{--bg:#0a0a0b;--bg1:#111114;--bg2:#18181c;--border:#1f1f24;--border2:#2a2a30;--text:#e8e6e1;--text2:#9a9893;--text3:#6b6a66;--gold:#c9a961;--gold2:#a8883f;--warn:#d97757;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--nav-h:64px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+.hdr{padding:calc(var(--safe-top) + 16px) 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg);flex-shrink:0}
+.hdr-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;letter-spacing:.03em}
+.hdr-count{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px calc(var(--nav-h) + var(--safe-bottom) + 20px)}
+.bnav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--nav-h) + var(--safe-bottom));padding-bottom:var(--safe-bottom);background:rgba(10,10,11,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;z-index:100}
+.nbtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:none;cursor:pointer;color:var(--text3);font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:.05em;text-transform:uppercase;padding:8px 4px;min-height:44px;transition:color .15s}
+.nbtn.active{color:var(--gold)}
+.card{background:var(--bg1);border:1px solid var(--border);padding:16px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;border-radius:4px}
+.thumb{width:64px;height:88px;background:var(--bg);border:1px solid var(--border2);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.tph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;width:100%;height:100%;color:var(--text3)}
+.tph span{font-size:22px}.tph small{font-size:7px;letter-spacing:.04em;text-transform:uppercase;text-align:center;line-height:1.3}
+.wine-head{font-size:15px;font-weight:500;margin-bottom:3px;line-height:1.3}
+.wine-sub{font-size:12px;color:var(--text2);margin-bottom:8px}
+.wmeta{font-size:11px;color:var(--text3);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctag{font-weight:500;color:var(--gold);font-size:10px;letter-spacing:.05em}
+.rbig{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--gold);font-weight:500;line-height:1}
+.wt{color:var(--warn);font-size:11px;margin-top:6px}
+.wn{font-size:12px;color:var(--text2);margin-top:8px;font-style:italic;line-height:1.5}
+.arow{display:flex;gap:6px;margin-top:10px}
+.sbar{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.sbtn{background:transparent;color:var(--text3);border:1px solid var(--border2);padding:6px 12px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;border-radius:2px}
+.sbtn.active{background:var(--bg2);color:var(--text)}
+fl{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:5px;margin-top:14px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);padding:11px 13px;font-size:15px;font-family:'DM Sans',sans-serif;border-radius:3px;appearance:none;-webkit-appearance:none;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6a66' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+textarea{min-height:80px;resize:vertical}
+.btn{background:var(--gold);color:#0a0a0b;border:none;padding:14px 28px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;border-radius:3px;min-height:48px;transition:background .15s}
+.btn:disabled{opacity:.5}.btn:active{background:var(--gold2)}
+.gbtn{background:transparent;color:var(--text2);border:1px solid var(--border2);padding:8px 14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;border-radius:3px;min-height:40px}
+.gbtn:active{background:var(--bg2)}.dbtn{color:var(--warn)!important;border-color:var(--warn)!important}
+.sg{display:grid;gap:10px;margin-bottom:18px}.sg3{grid-template-columns:repeat(3,1fr)}.sg2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:480px){.sg3{grid-template-columns:1fr 1fr}}
+.sbox{background:var(--bg1);border:1px solid var(--border);padding:16px;border-radius:4px}
+.slbl{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.sval{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:500}
+.stitle{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.ri{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.ri:last-child{border-bottom:none}
+.bw{flex:1;height:4px;background:var(--bg);border-radius:2px;margin:0 10px}
+.bf{height:100%;background:var(--gold);border-radius:2px}
+.stars{color:var(--gold);letter-spacing:2px}.stars .e{color:var(--border2)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;overflow-y:auto}
+.mbox{background:var(--bg1);border:1px solid var(--border);border-radius:6px;padding:24px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto}
+.mbox h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;margin-bottom:16px}
+.es{color:var(--text3);text-align:center;padding:60px 20px;font-size:14px;line-height:1.8}
+.es .ic{font-size:48px;margin-bottom:16px}
+.vbox{margin-top:16px;padding:14px;background:var(--bg1);border:1px solid var(--border);border-radius:3px}
+.vlbl{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.air{margin-top:20px;padding:18px;background:var(--bg1);border:1px solid var(--border);border-radius:4px;white-space:pre-wrap;font-size:14px;line-height:1.7;color:var(--text2)}
+.fbtn{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg);border:1px dashed var(--border2);border-radius:3px;cursor:pointer;color:var(--text2);font-size:13px}
+.fbtn input[type=file]{position:absolute;opacity:0;width:0;height:0}
+.pimg{width:64px;height:64px;object-fit:cover;border-radius:3px;border:1px solid var(--border);flex-shrink:0}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:400px){.fr{grid-template-columns:1fr}}
+.rpre{margin-top:20px;padding:20px;background:var(--bg1);border:1px solid var(--border);border-radius:4px;white-space:pre-wrap;font-family:'DM Mono',monospace;font-size:12px;line-height:1.7;color:var(--text2);overflow-x:auto}
+.pc{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.pcard{background:var(--bg1);border:1px solid var(--border);border-radius:4px;padding:16px;flex:1;min-width:220px}
+.pleg{margin-top:12px;display:flex;flex-direction:column;gap:5px}
+.pli{display:flex;align-items:center;gap:8px;font-size:12px}
+.pld{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.toast{position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom) + 12px);left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--border2);color:var(--text);padding:10px 20px;border-radius:20px;font-size:13px;z-index:400;animation:fio 2.5s ease forwards;white-space:nowrap}
+@keyframes fio{0%{opacity:0;transform:translateX(-50%) translateY(8px)}15%{opacity:1;transform:translateX(-50%) translateY(0)}75%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="thu" type="file" accept="image/*" capture="environment" style="display:none" onchange="onThu(this)">
+
+<script>
+const SK='wk:data2',SEED='wk:seed:v2';
+const VI=h=>`https://images.vivino.com/thumbs/${h}_pb_x300.png`;
+const CL=[['AR','Argentinien'],['AT','Österreich'],['AU','Australien'],['CL','Chile'],['DE','Deutschland'],['ES','Spanien'],['FR','Frankreich'],['GE','Georgien'],['GR','Griechenland'],['HR','Kroatien'],['HU','Ungarn'],['IL','Israel'],['IT','Italien'],['LB','Libanon'],['MA','Marokko'],['NZ','Neuseeland'],['PT','Portugal'],['RO','Rumänien'],['SI','Slowenien'],['TR','Türkei'],['US','USA'],['ZA','Südafrika'],['__','Sonstige']];
+const cname=c=>{const x=CL.find(r=>r[0]===c);return x?x[1]:(c||'');};
+const ccode=c=>c||'';
+const TYPES=['Rot','Weiß','Rosé','Schaum','Orange'];
+const PC=['#c9a961','#e8b87a','#a87d3a','#d4a56a','#8b6530','#f0c887','#7a5520','#e8c89a','#6b4510','#c4a070','#9a7040','#ddb87a'];
+const SD=[
+  {producer:'Bodega Los Toneles',name:'Los Toneles Reserva Malbec',year:2022,type:'Rot',country:'AR',region:'Mendoza',grapes:'Malbec',rating:90,price:15,notes:'',createdAt:'2026-04-19T20:00:00.000Z',image:VI('ZOEFdLi5QqOP5AQbH-oZhw')},
+  {producer:'Domaine A. et P. de Villaine',name:'Bouzeron',year:2023,type:'Weiß',country:'FR',region:'Bouzeron',grapes:'Aligoté',rating:94,price:35.70,notes:'',createdAt:'2026-04-10T20:00:00.000Z',image:VI('OJ9DF1JTTpSLim2gChZyWw')},
+  {producer:'Weingut In Glanz Andreas Tscheppe',name:'Salamander',year:2019,type:'Weiß',country:'AT',region:'Steiermark',grapes:'Chardonnay',rating:92,price:null,notes:'',createdAt:'2026-03-25T20:00:00.000Z',image:VI('OZe1TGjiTLe6uwJXSIV9rA')},
+  {producer:'Château Pierre-Bise',name:'Savennières-Roche-aux-Moines',year:2018,type:'Weiß',country:'FR',region:'Savennières-Roche-aux-Moines',grapes:'Chenin Blanc',rating:93,price:null,notes:'',createdAt:'2026-03-25T20:00:00.000Z',image:VI('H6OLRhZLRB2d6DBfEHntsg')},
+  {producer:'Melsheimer',name:'Reiler Mullay-Hofberg Riesling Spätlese Schäf',year:2016,type:'Weiß',country:'DE',region:'Mosel',grapes:'Riesling',rating:92,price:null,notes:'',createdAt:'2026-03-16T20:00:00.000Z',image:VI('kXNVDOS5QSSdw9rBHaewKw')},
+  {producer:'Patrick Piuze',name:'Les Séchets Chablis Premier Cru',year:2022,type:'Weiß',country:'FR',region:'Chablis Premier Cru',grapes:'Chardonnay',rating:95,price:55,notes:'',createdAt:'2026-03-07T20:00:00.000Z',image:VI('S-mjtfAOS8OYjvRBJrQDLA')},
+  {producer:'Gürbüz',name:'Blend #1',year:2022,type:'Rot',country:'TR',region:'Thrakien',grapes:'Shiraz, Cabernet Sauvignon',rating:92,price:null,notes:'',createdAt:'2026-02-11T20:00:00.000Z',image:null},
+  {producer:'Vinolus',name:'Syrah',year:2020,type:'Rot',country:'TR',region:'Zentralanatolien',grapes:'Syrah',rating:90,price:null,notes:'',createdAt:'2026-02-09T20:00:00.000Z',image:null},
+  {producer:'Vinolus',name:'Emir – Roussanne',year:2023,type:'Weiß',country:'TR',region:'Zentralanatolien',grapes:'Emir, Roussanne',rating:82,price:null,notes:'',createdAt:'2026-02-09T20:00:00.000Z',image:null},
+  {producer:'Vinolus',name:'Rosé',year:2022,type:'Rosé',country:'TR',region:'Zentralanatolien',grapes:'',rating:85,price:null,notes:'',createdAt:'2026-02-09T20:00:00.000Z',image:null},
+  {producer:'Turasan',name:'Cappadocia Emir',year:2024,type:'Weiß',country:'TR',region:'Zentralanatolien',grapes:'Emir',rating:83,price:null,notes:'',createdAt:'2026-02-09T20:00:00.000Z',image:null},
+  {producer:'Nahita Dokya',name:'Kalecik Karası',year:2024,type:'Rot',country:'TR',region:'Zentralanatolien',grapes:'Kalecik Karası',rating:92,price:null,notes:'',createdAt:'2026-02-06T20:00:00.000Z',image:null},
+  {producer:'Nahita Dokya',name:'Syrah – Boğazkere',year:2024,type:'Rot',country:'TR',region:'Zentralanatolien',grapes:'Syrah, Boğazkere',rating:90,price:null,notes:'',createdAt:'2026-02-06T20:00:00.000Z',image:null},
+  {producer:'Nodus',name:'Narince',year:2023,type:'Weiß',country:'TR',region:'Denizli',grapes:'Narince',rating:93,price:null,notes:'',createdAt:'2026-01-23T20:00:00.000Z',image:null},
+  {producer:'Selendi',name:'Artist Series',year:2023,type:'Rot',country:'TR',region:'Ägäis',grapes:'Cab. Sauvignon, Merlot, Shiraz, Cab. Franc',rating:91,price:null,notes:'',createdAt:'2026-01-10T20:00:00.000Z',image:null},
+  {producer:'Gordias',name:'Cabernet Franc',year:2021,type:'Rot',country:'TR',region:'Zentralanatolien',grapes:'Cabernet Franc',rating:90,price:null,notes:'',createdAt:'2026-01-01T20:00:00.000Z',image:null},
+];
+
+function ld(){try{const v=localStorage.getItem(SK);if(v)return JSON.parse(v);}catch(e){}return{wines:[],cvr:{}};}
+function sd(d){try{localStorage.setItem(SK,JSON.stringify(d));}catch(e){toast('Speichern fehlgeschlagen');}}
+function seed(d){if(localStorage.getItem(SEED))return d;const w=SD.map((x,i)=>({...x,id:'s'+i,desc:null}));const n={...d,wines:[...w,...d.wines]};sd(n);localStorage.setItem(SEED,'1');return n;}
+
+let D=seed(ld());
+let tab='list',srt='added',zoom=null,delId=null,editId=null,eF=null,eImg=null,ePrev=null;
+let aF=df(),aImg=null,aPrev=null,vi=null,vl=false,saving=false,thuId=null;
+let aiImg=null,aiRes='',aiL=false,repTxt='',vt=null;
+
+function df(){return{producer:'',name:'',year:new Date().getFullYear()-2,type:'Rot',country:'',region:'',grapes:'',rating:90,price:'',notes:''};}
+function vk(r,y,t){return`${(r||'').toLowerCase()}|${y}|${t}`;}
+function fd(iso){if(!iso)return'';const d=new Date(iso);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function fs(n){return'★'.repeat(n)+'<span class="e">'+'★'.repeat(5-n)+'</span>';}
+function eh(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function isrc(img){if(!img)return null;return img.startsWith('http')?img:`data:image/jpeg;base64,${img}`;}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+
+function compress(file){
+  return new Promise(res=>{
+    const r=new FileReader();
+    r.onload=e=>{const im=new Image();im.onload=()=>{const mx=900,ra=Math.min(mx/im.width,mx/im.height,1);const c=document.createElement('canvas');c.width=im.width*ra;c.height=im.height*ra;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72).split(',')[1]);};im.src=e.target.result;};r.readAsDataURL(file);
+  });
+}
+
+async function api(msg,mt=800){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:mt,messages:msg})});const d=await r.json();return d.content.map(b=>b.text||'').filter(Boolean).join('\n');}
+async function getVint(reg,yr,tp){const t=await api([{role:'user',content:`Jahrgangsqualität: "${reg}", ${yr}, ${tp}. Nur JSON: {"stars":<1-5>,"comment":"<max 100 Zeichen>"}`}],150);return JSON.parse(t.replace(/```json|```/g,'').trim());}
+async function getDesc(p,n,y,tp,r){return api([{role:'user',content:`Kompakte Weinbeschreibung max 180 Zeichen: ${p}, ${n}, ${y}, ${tp}, ${r}. Nur Fließtext.`}],250);}
+async function getAI(b64,prof){return api([{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:`Analysiere Flasche/Etikett. Erkenne Weingut, Wein, Jahrgang, Region, Rebsorte. Vergleich mit Profil:\n${prof}\nBewertung auf Deutsch, max 200 Wörter.`}]}],1200);}
+function prof(){if(!D.wines.length)return'Keine Weine.';const bR={},bG={};D.wines.forEach(w=>{if(w.region)bR[w.region]=(bR[w.region]||0)+1;if(w.grapes)w.grapes.split(/[,;\/]/).map(g=>g.trim()).filter(Boolean).forEach(g=>{bG[g]=(bG[g]||0)+1;});});const tR=Object.entries(bR).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`${k}(${v})`).join(', ');const tG=Object.entries(bG).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`${k}(${v})`).join(', ');const avg=(D.wines.reduce((s,w)=>s+w.rating,0)/D.wines.length).toFixed(1);return`${D.wines.length} Weine, Ø ${avg}. Regionen: ${tR}. Sorten: ${tG}.`;}
+
+function pie(items){const tot=items.reduce((s,d)=>s+d.v,0);if(!tot)return'';let a=-Math.PI/2;const R=78;return items.map((d,i)=>{const sw=(d.v/tot)*Math.PI*2,x1=Math.cos(a)*R,y1=Math.sin(a)*R;a+=sw;const x2=Math.cos(a)*R,y2=Math.sin(a)*R,lg=sw>Math.PI?1:0,col=PC[i%PC.length];if(items.length===1)return`<circle cx="0" cy="0" r="${R}" fill="${col}"/>`;return`<path d="M0,0 L${x1.toFixed(2)},${y1.toFixed(2)} A${R},${R},0,${lg},1,${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${col}" stroke="#0a0a0b" stroke-width="1.5"/>`;}).join('');}
+
+function render(){
+  const app=document.getElementById('app');
+  app.innerHTML=`
+    <div class="hdr"><div class="hdr-title">Weinkeller</div><div class="hdr-count">${D.wines.length} Einträge</div></div>
+    <div class="main" id="mc">${rTab()}</div>
+    <nav class="bnav">
+      ${[['list','🍷','Weine'],['add','➕','Eintragen'],['profile','📊','Profil'],['ai','🔍','KI'],['report','📋','Bericht']].map(([id,ic,lb])=>`<button class="nbtn ${tab===id?'active':''}" onclick="setTab('${id}')">${ic}<span>${lb}</span></button>`).join('')}
+    </nav>
+    ${zoom?rZoom():''}${delId?rDel():''}${editId?rEdit():''}
+  `;
+}
+function setTab(t){tab=t;render();const m=document.getElementById('mc');if(m)m.scrollTop=0;}
+function rTab(){switch(tab){case'list':return rList();case'add':return rAdd();case'profile':return rProf();case'ai':return rAI();case'report':return rRep();}}
+
+// LIST
+function rList(){
+  if(!D.wines.length)return`<div class="es"><div class="ic">🍷</div>Noch keine Weine.<br>Tippe auf ➕ um zu beginnen.</div>`;
+  const ws=[...D.wines].sort((a,b)=>srt==='rating'?b.rating-a.rating:srt==='vintage'?(b.year||0)-(a.year||0):new Date(b.createdAt)-new Date(a.createdAt));
+  return`
+    <div class="sbar">
+      ${[['added','Zuletzt'],['rating','Bewertung'],['vintage','Jahrgang']].map(([id,lb])=>`<button class="sbtn ${srt===id?'active':''}" onclick="srt='${id}';render()">${lb}</button>`).join('')}
+    </div>
+    ${ws.map(w=>{
+      const vnt=D.cvr[vk(w.region,w.year,w.type)],weak=vnt&&vnt.stars<=2,src=isrc(w.image),cc=ccode(w.country);
+      return`<div class="card">
+        <div class="thumb">
+          ${src
+            ?`<img src="${src}" onclick="zoom='${w.id}';render()" onerror="this.outerHTML='<div class=tph onclick=thu(\\'${w.id}\\')><span>📷</span><small>Foto<br>hinzufügen</small></div>'" loading="lazy">`
+            :`<div class="tph" onclick="thu('${w.id}')"><span>📷</span><small>Foto<br>hinzufügen</small></div>`}
+        </div>
+        <div style="flex:1;min-width:0">
+          <div class="wine-head">${eh(w.producer)} — ${eh(w.name)}</div>
+          <div class="wine-sub">${w.year} · ${w.type}${cc?` · <span class="ctag">${eh(cc)}</span>`:''} · ${eh(w.region||'')}</div>
+          <div class="wmeta">
+            ${w.grapes?`<span>${eh(w.grapes)}</span>`:''}
+            ${w.price?`<span>${w.price} €</span>`:''}
+            ${vnt?`<span class="stars">${fs(vnt.stars)}</span>`:''}
+            <span style="color:var(--text3);font-size:10px">${fd(w.createdAt)}</span>
+          </div>
+          ${weak?`<div class="wt">⚠ Schwacher Jahrgang: ${eh(vnt.comment)}</div>`:''}
+          ${w.notes?`<div class="wn">${eh(w.notes)}</div>`:''}
+          <div class="arow">
+            <button class="gbtn" style="font-size:10px;padding:5px 12px" onclick="openEdit('${w.id}')">Bearbeiten</button>
+            <button class="gbtn dbtn" style="font-size:10px;padding:5px 12px" onclick="askDel('${w.id}')">Löschen</button>
+          </div>
+        </div>
+        <div style="flex-shrink:0;padding-left:4px"><div class="rbig">${w.rating}</div></div>
+      </div>`;
+    }).join('')}`;
+}
+
+// ZOOM
+function rZoom(){const w=D.wines.find(x=>x.id===zoom);if(!w||!w.image)return'';return`<div class="ov" onclick="zoom=null;render()"><img style="max-width:100%;max-height:90vh;object-fit:contain;border-radius:4px" src="${isrc(w.image)}"></div>`;}
+
+// THUMB UPLOAD
+function thu(id){thuId=id;document.getElementById('thu').click();}
+async function onThu(input){const f=input.files[0];if(!f||!thuId)return;const b64=await compress(f);const i=D.wines.findIndex(w=>w.id===thuId);if(i>-1){D.wines[i].image=b64;sd(D);}thuId=null;input.value='';render();toast('Bild gespeichert');}
+
+// DELETE
+function askDel(id){delId=id;render();}
+function rDel(){const w=D.wines.find(x=>x.id===delId);if(!w)return'';return`<div class="ov" onclick="delId=null;render()"><div class="mbox" onclick="event.stopPropagation()" style="max-width:380px"><h2>Eintrag löschen?</h2><div style="color:var(--text2);font-size:14px;margin-bottom:20px">${eh(w.producer)} — ${eh(w.name)} ${w.year}</div><div style="display:flex;gap:10px"><button class="gbtn" onclick="delId=null;render()">Abbrechen</button><button class="btn" style="background:var(--warn)" onclick="doDel('${w.id}')">Löschen</button></div></div></div>`;}
+function doDel(id){D.wines=D.wines.filter(w=>w.id!==id);sd(D);delId=null;render();}
+
+// EDIT
+function openEdit(id){const w=D.wines.find(x=>x.id===id);if(!w)return;editId=id;eF={producer:w.producer||'',name:w.name||'',year:w.year||2020,type:w.type||'Rot',country:w.country||'',region:w.region||'',grapes:w.grapes||'',rating:w.rating||90,price:w.price||'',notes:w.notes||''};eImg=null;ePrev=null;render();}
+function eu(k,v){eF[k]=v;render();}
+function rEdit(){
+  const w=D.wines.find(x=>x.id===editId);if(!w)return'';
+  const cs=ePrev||(w.image?isrc(w.image):null);
+  return`<div class="ov" onclick="editId=null;render()"><div class="mbox" onclick="event.stopPropagation()">
+    <h2>Eintrag bearbeiten</h2>
+    <div class="fr">
+      <div><fl>Weingut</fl><input value="${eh(eF.producer)}" oninput="eu('producer',this.value)"></div>
+      <div><fl>Weinname</fl><input value="${eh(eF.name)}" oninput="eu('name',this.value)"></div>
+    </div>
+    <div class="fr">
+      <div><fl>Jahrgang</fl><input type="number" value="${eF.year}" oninput="eu('year',+this.value)"></div>
+      <div><fl>Weintyp</fl><select onchange="eu('type',this.value)">${TYPES.map(t=>`<option ${eF.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="fr">
+      <div><fl>Land</fl><select onchange="eu('country',this.value)"><option value="">– Land –</option>${CL.map(([c,n])=>`<option value="${c}" ${eF.country===c?'selected':''}>${c} – ${n}</option>`).join('')}</select></div>
+      <div><fl>Region</fl><input value="${eh(eF.region)}" oninput="eu('region',this.value)"></div>
+    </div>
+    <div class="fr">
+      <div><fl>Rebsorte(n)</fl><input value="${eh(eF.grapes)}" oninput="eu('grapes',this.value)"></div>
+      <div><fl>Bewertung (1–100)</fl><input type="number" value="${eF.rating}" oninput="eu('rating',+this.value)" min="1" max="100"></div>
+    </div>
+    <fl>Preis €</fl><input type="number" value="${eF.price}" oninput="eu('price',this.value)">
+    <fl>Notizen</fl><textarea oninput="eu('notes',this.value)">${eh(eF.notes)}</textarea>
+    <fl>Etikettenbild</fl>
+    <label class="fbtn" for="ethu">
+      ${cs?`<img class="pimg" src="${cs}">`:'<span style="font-size:20px">📷</span>'}
+      <span>${eImg?'Neues Bild ausgewählt':(w.image?'Bild ändern':'Foto hinzufügen')}</span>
+      <input id="ethu" type="file" accept="image/*" capture="environment" onchange="onEImg(this)">
+    </label>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="gbtn" onclick="editId=null;render()">Abbrechen</button>
+      <button class="btn" onclick="saveEdit()">Speichern</button>
+    </div>
+  </div></div>`;
+}
+async function onEImg(input){const f=input.files[0];if(!f)return;eImg=await compress(f);ePrev=`data:image/jpeg;base64,${eImg}`;render();}
+function saveEdit(){const i=D.wines.findIndex(w=>w.id===editId);if(i<0)return;if(!eF.producer||!eF.name||!eF.region){toast('Weingut, Name und Region sind Pflicht');return;}D.wines[i]={...D.wines[i],producer:eF.producer,name:eF.name,year:+eF.year,type:eF.type,country:eF.country,region:eF.region,grapes:eF.grapes,rating:+eF.rating,price:eF.price?+eF.price:null,notes:eF.notes,image:eImg||D.wines[i].image};sd(D);editId=null;render();toast('Gespeichert');}
+
+// ADD
+function rAdd(){
+  return`<div style="max-width:600px">
+    <div class="fr">
+      <div><fl>Weingut *</fl><input value="${eh(aF.producer)}" oninput="aF.producer=this.value;render()"></div>
+      <div><fl>Weinname *</fl><input value="${eh(aF.name)}" oninput="aF.name=this.value;render()"></div>
+    </div>
+    <div class="fr">
+      <div><fl>Jahrgang</fl><input type="number" value="${aF.year}" oninput="aF.year=+this.value;render()"></div>
+      <div><fl>Weintyp</fl><select onchange="aF.type=this.value;render()">${TYPES.map(t=>`<option ${aF.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="fr">
+      <div><fl>Land</fl><select onchange="aF.country=this.value;render()"><option value="">– Land –</option>${CL.map(([c,n])=>`<option value="${c}" ${aF.country===c?'selected':''}>${c} – ${n}</option>`).join('')}</select></div>
+      <div><fl>Region / Appellation *</fl><input value="${eh(aF.region)}" oninput="aF.region=this.value;render();trigV()"></div>
+    </div>
+    <div class="fr">
+      <div><fl>Rebsorte(n)</fl><input value="${eh(aF.grapes)}" oninput="aF.grapes=this.value;render()"></div>
+      <div><fl>Bewertung (1–100)</fl><input type="number" value="${aF.rating}" oninput="aF.rating=+this.value;render()" min="1" max="100"></div>
+    </div>
+    <fl>Preis € (optional)</fl><input type="number" value="${aF.price}" oninput="aF.price=this.value;render()">
+    <fl>Notizen / Aromen</fl><textarea oninput="aF.notes=this.value;render()">${eh(aF.notes)}</textarea>
+    <fl>Etikettenbild</fl>
+    <label class="fbtn" for="aimg">
+      ${aPrev?`<img class="pimg" src="${aPrev}">`:'<span style="font-size:20px">📷</span>'}
+      <span>${aImg?'Bild ausgewählt – antippen zum Ändern':'Foto aufnehmen oder hochladen'}</span>
+      <input id="aimg" type="file" accept="image/*" capture="environment" onchange="onAImg(this)">
+    </label>
+    <div class="vbox">
+      <div class="vlbl">Jahrgangsbewertung</div>
+      ${vl?'<div style="color:var(--text3);font-size:13px">Lade…</div>':vi?`<div class="stars">${fs(vi.stars)}</div><div style="color:var(--text2);font-size:12px;margin-top:6px">${eh(vi.comment)}</div>`:'<div style="color:var(--text3);font-size:12px">Region und Jahrgang eingeben</div>'}
+    </div>
+    <div style="margin-top:20px"><button class="btn" onclick="doSave()" ${saving?'disabled':''}>${saving?'Speichere…':'Eintragen'}</button></div>
+  </div>`;
+}
+async function onAImg(inp){const f=inp.files[0];if(!f)return;aImg=await compress(f);aPrev=`data:image/jpeg;base64,${aImg}`;render();}
+function trigV(){clearTimeout(vt);const{region,year,type}=aF;if(!region||!year||!type){vi=null;return;}const key=vk(region,year,type);if(D.cvr[key]){vi=D.cvr[key];render();return;}vt=setTimeout(async()=>{vl=true;render();try{const r=await getVint(region,year,type);vi=r;D.cvr[key]=r;sd(D);}catch(e){vi=null;}vl=false;render();},900);}
+async function doSave(){if(!aF.producer||!aF.name||!aF.region){toast('Weingut, Name und Region sind Pflicht');return;}saving=true;render();let desc=null;if(!aImg){try{desc=await getDesc(aF.producer,aF.name,aF.year,aF.type,aF.region);}catch(e){}}D.wines.unshift({...aF,id:Date.now().toString(),rating:+aF.rating,year:+aF.year,price:aF.price?+aF.price:null,image:aImg||null,description:desc,createdAt:new Date().toISOString()});sd(D);aF=df();aImg=null;aPrev=null;vi=null;saving=false;tab='list';render();toast('Eintrag gespeichert');}
+
+// PROFILE
+function rProf(){
+  const ws=D.wines;if(!ws.length)return`<div class="es"><div class="ic">📊</div>Noch keine Daten.</div>`;
+  const avg=ws.reduce((s,w)=>s+w.rating,0)/ws.length;let ps=0,pc=0;
+  const bT={},bC={},bR={},bG={},bk={'<80':0,'80–84':0,'85–89':0,'90–94':0,'95–100':0},bY={};
+  ws.forEach(w=>{
+    if(w.price){ps+=w.price;pc++;}
+    const t=w.type||'?';bT[t]=(bT[t]||0)+1;
+    const cn=cname(w.country)||'–';bC[cn]=(bC[cn]||0)+1;
+    if(w.region){bR[w.region]=bR[w.region]||{c:0,s:0};bR[w.region].c++;bR[w.region].s+=w.rating;}
+    if(w.grapes){w.grapes.split(/[,;\/]/).map(g=>g.trim()).filter(Boolean).forEach(g=>{bG[g]=bG[g]||{c:0,s:0};bG[g].c++;bG[g].s+=w.rating;});}
+    if(w.rating<80)bk['<80']++;else if(w.rating<85)bk['80–84']++;else if(w.rating<90)bk['85–89']++;else if(w.rating<95)bk['90–94']++;else bk['95–100']++;
+    const y=new Date(w.createdAt).getFullYear();bY[y]=bY[y]||{c:0,s:0};bY[y].c++;bY[y].s+=w.rating;
+  });
+  const tReg=Object.entries(bR).map(([k,v])=>({n:k,...v})).sort((a,b)=>b.c-a.c).slice(0,6);
+  const tGrp=Object.entries(bG).map(([k,v])=>({n:k,...v})).sort((a,b)=>b.c-a.c).slice(0,6);
+  const mb=Math.max(...Object.values(bk));
+  const tD=Object.entries(bT).map(([k,v])=>({label:k,v})).sort((a,b)=>b.v-a.v);
+  const cD=Object.entries(bC).map(([k,v])=>({label:k,v})).sort((a,b)=>b.v-a.v).slice(0,8);
+  return`
+    <div class="sg sg3">
+      <div class="sbox"><div class="slbl">Einträge</div><div class="sval">${ws.length}</div></div>
+      <div class="sbox"><div class="slbl">Ø Bewertung</div><div class="sval">${avg.toFixed(1)}</div></div>
+      <div class="sbox"><div class="slbl">Ø Preis</div><div class="sval">${pc?(ps/pc).toFixed(0)+' €':'—'}</div></div>
+    </div>
+    <div class="pc">
+      ${rPie('Weintyp',tD)}
+      ${rPie('Länder',cD)}
+    </div>
+    <div class="sg sg2" style="margin-bottom:18px">
+      <div class="sbox"><div class="stitle">Top-Regionen</div>${tReg.map(r=>`<div class="ri"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px">${eh(r.n)}</span><span style="color:var(--text3);font-size:11px;white-space:nowrap">${r.c} · Ø ${(r.s/r.c).toFixed(0)}</span></div>`).join('')}</div>
+      <div class="sbox"><div class="stitle">Top-Rebsorten</div>${tGrp.map(g=>`<div class="ri"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px">${eh(g.n)}</span><span style="color:var(--text3);font-size:11px;white-space:nowrap">${g.c} · Ø ${(g.s/g.c).toFixed(0)}</span></div>`).join('')}</div>
+    </div>
+    <div class="sbox" style="margin-bottom:18px"><div class="stitle">Bewertungsverteilung</div>${Object.entries(bk).map(([k,v])=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0"><span style="width:56px;font-size:11px;color:var(--text2)">${k}</span><div class="bw"><div class="bf" style="width:${mb?(v/mb*100):0}%"></div></div><span style="width:20px;font-size:12px;text-align:right">${v}</span></div>`).join('')}</div>
+    <div class="sbox"><div class="stitle">Einträge pro Jahr</div>${Object.entries(bY).sort().map(([y,v])=>`<div class="ri"><span>${y}</span><span style="color:var(--text2);font-size:12px">${v.c} Weine · Ø ${(v.s/v.c).toFixed(1)}</span></div>`).join('')}</div>`;
+}
+function rPie(title,items){if(!items.length)return'';return`<div class="pcard"><div class="stitle">${title}</div><svg viewBox="-90 -90 180 180" width="140" height="140" style="display:block;margin:0 auto">${pie(items)}</svg><div class="pleg">${items.slice(0,8).map((d,i)=>`<div class="pli"><div class="pld" style="background:${PC[i%PC.length]}"></div><span style="color:var(--text2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${eh(d.label)}</span><span style="color:var(--text3);flex-shrink:0">${d.v}</span></div>`).join('')}</div></div>`;}
+
+// AI
+function rAI(){return`<div style="max-width:600px"><div style="color:var(--text2);font-size:13px;margin-bottom:16px;line-height:1.6">Foto einer Flasche hochladen. Die KI gleicht den Wein mit Ihrem Profil ab.</div><label class="fbtn" for="aiup">${aiImg?`<img class="pimg" src="data:image/jpeg;base64,${aiImg}">`:'<span style="font-size:24px">📷</span>'}<span>${aiImg?'Bild ausgewählt':'Flaschenfoto hochladen'}</span><input id="aiup" type="file" accept="image/*" capture="environment" onchange="onAI(this)"></label><div style="margin-top:16px"><button class="btn" onclick="runAI()" ${!aiImg||aiL?'disabled':''}>${aiL?'Analysiere…':'Analyse starten'}</button></div>${aiRes?`<div class="air">${eh(aiRes)}</div>`:''}</div>`;}
+async function onAI(inp){const f=inp.files[0];if(!f)return;aiImg=await compress(f);aiRes='';render();}
+async function runAI(){if(!aiImg)return;aiL=true;render();try{aiRes=await getAI(aiImg,prof());}catch(e){aiRes='Analyse fehlgeschlagen.';}aiL=false;render();}
+
+// REPORT
+function rRep(){return`<div><button class="btn" onclick="genRep()">Jahresbericht generieren</button>${repTxt?`<button class="gbtn" style="margin-left:10px" onclick="cpRep()">Kopieren</button><pre class="rpre">${eh(repTxt)}</pre>`:''}</div>`;}
+function cpRep(){navigator.clipboard.writeText(repTxt);toast('Kopiert');}
+function genRep(){
+  const now=new Date(),ty=now.getFullYear(),ly=ty-1;
+  const tw=D.wines.filter(w=>new Date(w.createdAt).getFullYear()===ty);
+  const lw=D.wines.filter(w=>new Date(w.createdAt).getFullYear()===ly);
+  if(!tw.length){repTxt=`Kein Eintrag für ${ty}.`;render();return;}
+  const avg=a=>a.length?(a.reduce((s,w)=>s+w.rating,0)/a.length).toFixed(1):'–';
+  const sp=a=>a.reduce((s,w)=>s+(w.price||0),0);
+  const fmt=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`${k}(${v})`).join(', ')||'–';
+  const tR={},tG={},lR={},lG={};
+  tw.forEach(w=>{if(w.region)tR[w.region]=(tR[w.region]||0)+1;if(w.grapes)w.grapes.split(/[,;\/]/).map(g=>g.trim()).filter(Boolean).forEach(g=>{tG[g]=(tG[g]||0)+1;});});
+  lw.forEach(w=>{if(w.region)lR[w.region]=(lR[w.region]||0)+1;if(w.grapes)w.grapes.split(/[,;\/]/).map(g=>g.trim()).filter(Boolean).forEach(g=>{lG[g]=(lG[g]||0)+1;});});
+  const t5=[...tw].sort((a,b)=>b.rating-a.rating).slice(0,5);
+  const dc=tw.filter(w=>w.rating>=90);
+  let t=`JAHRESBERICHT ${ty}\n${'─'.repeat(36)}\n\nÜBERSICHT\nWeine: ${tw.length} · Ø: ${avg(tw)} · Ausgaben: ${sp(tw).toFixed(0)} €\n\nWEINE DES JAHRES\n${t5.map((w,i)=>`${i+1}. ${w.producer} ${w.name} ${w.year} · ${w.rating} Pkt`).join('\n')}\n\nENTDECKUNGEN (≥90 Punkte)\n${dc.length?dc.map(w=>`• ${w.producer} ${w.name} ${w.year} · ${w.rating}`).join('\n'):'Keine.'}\n\nTOP-REGIONEN\n${fmt(tR)}\nTOP-REBSORTEN\n${fmt(tG)}\n\nVERGLEICH MIT ${ly}\n`;
+  t+=lw.length?`Einträge: ${lw.length} → ${tw.length}\nØ: ${avg(lw)} → ${avg(tw)}\nAusgaben: ${sp(lw).toFixed(0)} € → ${sp(tw).toFixed(0)} €\nRegionen ${ly}: ${fmt(lR)}\nSorten ${ly}: ${fmt(lG)}`:'Keine Vergleichsdaten.';
+  repTxt=t;render();
+}
+
+render();
+</script>
+</body>
+</html>
